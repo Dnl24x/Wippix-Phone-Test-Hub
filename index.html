@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Wippix Phone Test Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#080c17;--panel:#111a2b;--line:#26334a;--muted:#9eabc2;--text:#f4f7ff;--accent:#a9c9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263b62 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(1100px,100%);margin:auto;padding:24px 16px 40px}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.brand{font-weight:750;font-size:20px;letter-spacing:-.5px}.brand span{color:var(--accent)}.tag{color:var(--muted);font-size:12px}
+h1{font-size:clamp(27px,6vw,42px);line-height:1.08;letter-spacing:-1.3px;margin:12px 0}p{color:var(--muted);margin:8px 0 20px}
+.controls{display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;background:#101827d9;border:1px solid var(--line);padding:14px;border-radius:18px;margin:20px 0}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}select,button,.open{width:100%;min-height:44px;border:1px solid #34445f;border-radius:11px;background:#18243a;color:var(--text);padding:0 12px;font:inherit}button,.open{cursor:pointer;font-weight:650;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}button.primary{background:#dce9ff;color:#101827;border-color:#dce9ff}.open{background:#18243a}
+.status{font-size:12px;color:var(--muted);min-height:20px;margin:8px 2px 12px}
+.stage{border:1px solid var(--line);background:#0b111e;border-radius:22px;padding:14px;display:flex;justify-content:center;overflow:hidden}
+.device{width:min(100%,430px);height:min(74vh,850px);min-height:520px;border:7px solid #29364c;border-radius:30px;background:#fff;overflow:hidden;box-shadow:0 22px 70px #0008}
+iframe{border:0;width:100%;height:100%;display:block;background:white}
+.foot{font-size:12px;text-align:center;color:#8492aa;margin-top:16px}.foot a{color:#c9dcff}
+@media(max-width:680px){main{padding:18px 12px 28px}.controls{grid-template-columns:1fr 1fr}.device{height:72vh;min-height:480px;width:100%;border-width:5px}.head{align-items:flex-start}}
+@media(max-width:390px){.controls{grid-template-columns:1fr}.tag{display:none}}
+</style>
+</head>
+<body><main>
+<header class="head"><div class="brand">✦ Wippix <span>Phone Test Hub</span></div><div class="tag">Branch preview · Mobile-first</div></header>
+<h1>Test Wippix on your phone.</h1>
+<p>Choose any branch of <strong>Dnl24x/Desktop</strong>, then preview its landing page or interactive desktop without changing the repository's main branch.</p>
+<section class="controls" aria-label="Preview controls">
+<div><label for="branch">Source branch</label><select id="branch"><option value="codex/wippix-optical-glass-fix">codex/wippix-optical-glass-fix</option></select></div>
+<div><label for="page">Page</label><select id="page"><option value="index.html">Website · index.html</option><option value="desktop.html">Interactive desktop · desktop.html</option></select></div>
+<button id="load" class="primary">Load preview</button><a id="open" class="open" href="#" target="_blank" rel="noopener">Open separately ↗</a>
+</section>
+<div class="status" id="status" role="status">Loading available branches…</div>
+<section class="stage"><div class="device"><iframe id="preview" title="Wippix branch preview" loading="lazy" allow="fullscreen; clipboard-read; clipboard-write"></iframe></div></section>
+<div class="foot">Source: <a href="https://github.com/Dnl24x/Desktop" target="_blank" rel="noopener">Dnl24x/Desktop</a> · Preview hosted by raw.githack.com. Branch content is loaded as-is.</div>
+</main>
+<script>
+const owner='Dnl24x',repo='Desktop';
+const branchSelect=document.getElementById('branch'),pageSelect=document.getElementById('page'),frame=document.getElementById('preview'),status=document.getElementById('status'),openLink=document.getElementById('open');
+function previewUrl(){const branch=branchSelect.value;const page=pageSelect.value;return 'https://raw.githack.com/'+owner+'/'+repo+'/'+encodeURIComponent(branch)+'/'+page}
+function loadPreview(){const url=previewUrl();status.textContent='Loading '+branchSelect.value+' / '+pageSelect.value+' …';openLink.href=url;frame.src=url;frame.onload=()=>status.textContent='Preview loaded. If it stays blank, check whether this branch contains '+pageSelect.value+'.';frame.onerror=()=>status.textContent='Could not load this page. Check the branch and file name.'}
+async function loadBranches(){try{let all=[],url='https://api.github.com/repos/'+owner+'/'+repo+'/branches?per_page=100';while(url){const response=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});if(!response.ok)throw new Error('GitHub returned '+response.status);const data=await response.json();all.push(...data);const link=response.headers.get('Link')||'';const next=link.match(/<([^>]+)>; rel="next"/);url=next?next[1]:''}const preferred='codex/wippix-optical-glass-fix';branchSelect.replaceChildren();all.sort((a,b)=>a.name.localeCompare(b.name));for(const item of all){const option=document.createElement('option');option.value=item.name;option.textContent=item.name;branchSelect.append(option)}if(all.some(b=>b.name===preferred))branchSelect.value=preferred;status.textContent=all.length+' branches available. Choose a page and load it.';loadPreview()}catch(error){status.textContent='Could not retrieve branches ('+error.message+'). You can still select the default branch shown.';loadPreview()}}
+document.getElementById('load').addEventListener('click',loadPreview);
+branchSelect.addEventListener('change',()=>{status.textContent='Branch changed. Tap Load preview to open it.'});
+pageSelect.addEventListener('change',()=>{status.textContent='Page changed. Tap Load preview to open it.'});
+loadBranches();
+</script></body></html>
